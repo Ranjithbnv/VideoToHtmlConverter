@@ -43,17 +43,17 @@ Tasks are done in order. Each one ends at a **checkpoint**: something you can ru
 
 ## Milestone 3 — Screenshots (core logic)
 
-- [ ] **T6. `VideoProcessor`: change scores**
+- [x] **T6. `VideoProcessor`: change scores**
   - ffmpeg pipe at 2 fps, 320 px, grayscale, into numpy; `_cell_changes`, `_static_mask`, `_is_scroll`; cache to `scores.npy`; progress output (§4.4, §5.1).
   - *Checkpoint:* a 10-min video scores in under 1 min; `scores.npy` is saved; a re-run skips this stage.
   - Req: R3.1, R3.2, R8.2, R8.3
 
-- [ ] **T7. `VideoProcessor`: cuts and capture moments**
+- [x] **T7. `VideoProcessor`: cuts and capture moments**
   - `find_cuts` (merge, min gap, max gap, density presets) and `pick_capture` (last settled run) (§5.2–§5.4).
   - *Checkpoint:* unit tests on synthetic score arrays cover each rule.
   - Req: R3.3–R3.5
 
-- [ ] **T8. `VideoProcessor`: screenshots, duplicates, debug chart**
+- [x] **T8. `VideoProcessor`: screenshots, duplicates, debug chart**
   - `grab_frame` (full-res JPEG, 1280 px, q80), `is_duplicate`, `save_debug_chart` (§4.4, §5.5, §5.6).
   - *Checkpoint:* `frames/*.jpg` look sharp and settled; `debug/scores.png` shows the cut and capture markers.
   - Req: R3.3, R3.6, N4
