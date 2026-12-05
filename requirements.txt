@@ -5,5 +5,5 @@ numpy
 jinja2
 pytest
 
-# Optional: only needed for videos without captions
-# faster-whisper
+# Optional: needed for videos without usable English captions (e.g. dubbed videos)
+faster-whisper

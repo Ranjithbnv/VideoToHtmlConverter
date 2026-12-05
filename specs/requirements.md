@@ -46,6 +46,8 @@ Acceptance criteria use the "WHEN … THE TOOL SHALL …" format so each one can
 - R2.1 THE TOOL SHALL use the transcript sources in this order: manual English captions, then YouTube auto-generated captions, then local speech-to-text (Whisper).
 - R2.2 THE TOOL SHALL keep the transcript **word-for-word**. It may only remove the duplicated lines that auto-captions produce and join caption fragments together.
 - R2.3 THE TOOL SHALL record which transcript source it used and show it in the output.
+- R2.4 *(added 2026-12-05)* The notes SHALL be in English only. WHEN a video has several audio tracks, THE TOOL SHALL download the English one (for example, YouTube's English dub of a Tamil video).
+- R2.5 *(added 2026-12-05)* WHEN the video was originally spoken in another language, YouTube's "English" captions are a machine translation and are not word-for-word. THE TOOL SHALL skip them and use Whisper on the English audio.
 
 ### R3 — Screenshot selection (coding and demo videos)
 - R3.1 THE TOOL SHALL create a new segment only for a **major visual change**, such as a new file or tab, a different application, a terminal or browser opening, or a new slide.

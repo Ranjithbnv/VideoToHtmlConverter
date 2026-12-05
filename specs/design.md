@@ -118,6 +118,8 @@ Every file for one video lives in `output/<video-id>/`. A stage counts as **done
 | `download_video()` | Best MP4 up to **1080p**, so code is readable when captured |
 | `download_captions()` | English manual captions, else auto captions, in **json3** format |
 
+**English only (R2.4, R2.5):** the format picks the English audio track when there are several (`ba[language^=en]`). If the auto-captions include an original track in another language (such as `ta-orig`), the English captions are translations, so none are used and the transcript comes from Whisper on the English audio.
+
 json3 is used instead of VTT because YouTube's auto-generated VTT repeats lines as they "roll", while json3 gives clean timed events (R2.2).
 
 ### 4.3 `AudioProcessor` — transcript and pauses

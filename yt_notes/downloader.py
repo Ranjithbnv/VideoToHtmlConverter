@@ -8,7 +8,9 @@ from yt_notes.models import ToolError
 MAX_MINUTES = 120
 # Use Node.js if deno is missing; YouTube needs a JS runtime for some formats.
 BASE_OPTS = {"quiet": True, "js_runtimes": {"deno": {}, "node": {}}}
-VIDEO_FORMAT = "bv*[height<=1080][ext=mp4]+ba[ext=m4a]/b[height<=1080][ext=mp4]/bv*[height<=1080]+ba/b"
+# Prefer English audio: some videos have several tracks (e.g. Tamil original + English dub).
+VIDEO_FORMAT = ("bv*[height<=1080][ext=mp4]+ba[ext=m4a][language^=en]/bv*[height<=1080][ext=mp4]+ba[ext=m4a]"
+                "/b[height<=1080][ext=mp4]/bv*[height<=1080]+ba/b")
 
 
 class Downloader:
@@ -77,6 +79,9 @@ class Downloader:
     def _pick_captions(self):
         manual = self.info.get("subtitles") or {}
         auto = self.info.get("automatic_captions") or {}
+        if self._spoken_in_other_language(auto):
+            print("Video was originally in another language: English captions are translations, using Whisper.")
+            return None, None
         for tracks, kind, langs in [(manual, "manual", ["en", "en-US", "en-GB"]),
                                     (auto, "auto", ["en-orig", "en"])]:
             for lang in langs:
@@ -84,6 +89,11 @@ class Downloader:
                 if url:
                     return url, kind
         return None, None
+
+    @staticmethod
+    def _spoken_in_other_language(auto):
+        """YouTube marks the spoken language's caption track '<lang>-orig' (R2.5)."""
+        return any(k.endswith("-orig") and not k.startswith("en") for k in auto)
 
     @staticmethod
     def _json3_url(formats):

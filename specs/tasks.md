@@ -31,12 +31,12 @@ Tasks are done in order. Each one ends at a **checkpoint**: something you can ru
   - *Checkpoint:* run on a real short video; `video.mp4`, `meta.json` and `captions.en.json3` appear in `output/<id>/`.
   - Req: R1.1–R1.3, R2.1
 
-- [ ] **T4. `AudioProcessor`: captions path**
+- [x] **T4. `AudioProcessor`: captions path**
   - `_parse_json3`, `_clean`, `find_pauses`, `get_transcript` (§4.3).
   - *Checkpoint:* unit tests on a small sample json3 file; real run writes `transcript.json` with no duplicate lines.
   - Req: R2.1–R2.3, R4.2
 
-- [ ] **T5. `AudioProcessor`: Whisper fallback**
+- [x] **T5. `AudioProcessor`: Whisper fallback**
   - ffmpeg extracts WAV, then faster-whisper (`small.en`, int8) transcribes it with progress. The import is lazy, with a clear error if it isn't installed (§4.3, §9).
   - *Checkpoint:* run on a video without captions and get `transcript.json` with source = `whisper`.
   - Req: R2.1, N3
