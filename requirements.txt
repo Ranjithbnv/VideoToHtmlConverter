@@ -7,3 +7,4 @@ pytest
 
 # Optional: needed for videos without usable English captions (e.g. dubbed videos)
 faster-whisper
+nvidia-cublas-cu12  # Optional: lets Whisper use an NVIDIA GPU (about 7x faster); skipped on CPU-only PCs

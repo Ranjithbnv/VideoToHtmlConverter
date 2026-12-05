@@ -3,6 +3,7 @@ import os
 import re
 import subprocess
 from dataclasses import asdict
+from pathlib import Path
 
 import numpy as np
 
@@ -98,12 +99,33 @@ class AudioProcessor:
         except ImportError:
             raise ToolError("No usable English captions. Install Whisper: pip install faster-whisper") from None
         audio = self._load_audio()
-        print(f"Transcribing with Whisper ({self.whisper_model}, CPU). The model downloads once on first use.")
-        model = WhisperModel(self.whisper_model, device="cpu", compute_type="int8")
+        model, device = self._load_model(WhisperModel)
+        print(f"Transcribing with Whisper ({self.whisper_model}, {device}).")
         segments, info = model.transcribe(audio, vad_filter=True, word_timestamps=True)
         lines = [self._whisper_line(s, info.duration) for s in segments]
         print()
         return self._clean([x for x in lines if x.text])
+
+    def _load_model(self, WhisperModel):
+        """NVIDIA GPU if it works, else CPU. The model downloads once on first use."""
+        self._add_cuda_dlls()
+        try:
+            model = WhisperModel(self.whisper_model, device="cuda", compute_type="float16")
+            list(model.transcribe(np.zeros(16000, np.float32))[0])  # missing DLLs only fail when it runs
+            return model, "GPU"
+        except (RuntimeError, ValueError) as e:
+            print(f"GPU not available ({e}). Using CPU, which is slower.")
+            return WhisperModel(self.whisper_model, device="cpu", compute_type="int8"), "CPU"
+
+    @staticmethod
+    def _add_cuda_dlls():
+        """Let Windows find the pip-installed NVIDIA DLLs (nvidia-cublas-cu12) in the venv."""
+        try:
+            import nvidia
+        except ImportError:
+            return
+        for bin_dir in (d for root in nvidia.__path__ for d in Path(root).glob("*/bin")):
+            os.environ["PATH"] = str(bin_dir) + os.pathsep + os.environ["PATH"]
 
     def _load_audio(self):
         """ffmpeg decodes the audio to 16 kHz mono samples, the format Whisper expects."""

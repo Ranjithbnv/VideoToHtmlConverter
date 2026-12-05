@@ -128,7 +128,7 @@ json3 is used instead of VTT because YouTube's auto-generated VTT repeats lines 
 | `get_transcript()` | Captions if present, else Whisper. Returns `list[TranscriptLine]` and the source name (R2.1, R2.3) |
 | `_parse_json3(path)` | Turn caption events into lines |
 | `_clean(lines)` | Drop empty lines and exact repeats, join fragments shorter than about 1 s. **Words are never changed** (R2.2) |
-| `_transcribe_whisper()` | ffmpeg extracts 16 kHz mono WAV, then faster-whisper (`small.en`, CPU, int8) transcribes it with a progress bar. Imported only when needed (optional dependency) |
+| `_transcribe_whisper()` | ffmpeg extracts 16 kHz mono WAV, then faster-whisper (`small.en`) transcribes it with a progress bar: on an NVIDIA GPU (float16, needs `nvidia-cublas-cu12`) if one works, else on the CPU (int8). The GPU took 37 s instead of 4 min 17 s for an 11-min video. Imported only when needed (optional dependency) |
 | `find_pauses(lines)` | Gaps ≥ 0.6 s between lines, used to avoid cutting sentences (R4.2) |
 
 ### 4.4 `VideoProcessor` — scenes and screenshots
