@@ -1,0 +1,9 @@
+yt-dlp
+yt-dlp-ejs  # JS challenge solver; needs Node.js or deno installed
+opencv-python
+numpy
+jinja2
+pytest
+
+# Optional: only needed for videos without captions
+# faster-whisper
