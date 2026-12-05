@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ meta.title }} · notes</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --surface: #ffffff; --text: #1d1d1f; --muted: #6b6b70; --line: #e4e2dc;
+    --accent: #c2410c; --accent-soft: #fff1e8; --shadow: 0 1px 2px rgba(0,0,0,.05), 0 4px 16px rgba(0,0,0,.04);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141416; --surface: #1c1c1f; --text: #ececef; --muted: #9a9aa2; --line: #2c2c31;
+      --accent: #fb923c; --accent-soft: #2a1d14; --shadow: none;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 920px; margin: 0 auto; padding: 48px 24px 96px; }
+  a { color: var(--accent); }
+
+  header { border-bottom: 1px solid var(--line); padding-bottom: 24px; margin-bottom: 40px; }
+  header h1 { font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1.25; margin: 0 0 12px; letter-spacing: -0.01em; }
+  .facts { display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--muted); font-size: .9rem; margin: 0; padding: 0; list-style: none; }
+  .facts b { color: var(--text); font-weight: 600; }
+
+  .segment { background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+             box-shadow: var(--shadow); margin: 0 0 28px; overflow: hidden; scroll-margin-top: 16px; }
+  .seg-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+              padding: 14px 20px; border-bottom: 1px solid var(--line); }
+  .seg-head h2 { font-size: 1rem; margin: 0; font-weight: 600; }
+  .seg-head .num { color: var(--muted); font-weight: 500; margin-right: 6px; font-variant-numeric: tabular-nums; }
+  .time { font-size: .85rem; font-variant-numeric: tabular-nums; text-decoration: none; white-space: nowrap;
+          background: var(--accent-soft); padding: 3px 10px; border-radius: 999px; }
+  .time:hover { text-decoration: underline; }
+  .shot { display: block; width: 100%; height: auto; cursor: zoom-in; border-bottom: 1px solid var(--line); background: #000; }
+  .transcript { padding: 16px 20px 20px; }
+  .label { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
+  .transcript p { margin: 0; }
+  .empty { color: var(--muted); font-style: italic; }
+
+  #zoom { position: fixed; inset: 0; background: rgba(0,0,0,.88); display: none; align-items: center;
+          justify-content: center; padding: 16px; cursor: zoom-out; z-index: 10; }
+  #zoom.open { display: flex; }
+  #zoom img { max-width: 100%; max-height: 100%; border-radius: 6px; }
+  footer { color: var(--muted); font-size: .85rem; text-align: center; margin-top: 48px; }
+  @media print { .segment { break-inside: avoid; box-shadow: none; } #zoom { display: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>{{ meta.title }}</h1>
+    <ul class="facts">
+      <li><b>{{ meta.channel }}</b></li>
+      <li>{{ meta.duration | clock }}</li>
+      <li><a href="{{ meta.url }}">Watch on YouTube</a></li>
+      <li>Transcript: {{ source }}</li>
+      <li>{{ cards | length }} sections</li>
+      <li>Generated {{ meta.generated }}</li>
+    </ul>
+  </header>
+
+  {% for c in cards %}
+  <section class="segment" id="s{{ c.seg.id }}">
+    <div class="seg-head">
+      <h2>Segment {{ c.seg.id }}</h2>
+      <a class="time" href="{{ c.link }}" title="Open this moment on YouTube">▶ {{ c.seg.start | clock }}–{{ c.seg.end | clock }}</a>
+    </div>
+    {% if c.img %}<img class="shot" src="{{ c.img }}" alt="Screenshot at {{ c.seg.capture | clock }}" loading="lazy">{% endif %}
+    <div class="transcript">
+      <p class="label">Transcript</p>
+      {% if c.seg.text %}<p>{{ c.seg.text }}</p>{% else %}<p class="empty">No speech in this part.</p>{% endif %}
+    </div>
+  </section>
+  {% endfor %}
+
+  <footer>Screenshots and exact transcript from the video. Timestamps open YouTube at that moment.</footer>
+</main>
+<div id="zoom" role="dialog" aria-label="Screenshot, full size"><img alt=""></div>
+<script>
+  const zoom = document.getElementById("zoom");
+  document.querySelectorAll(".shot").forEach(img => img.addEventListener("click", () => {
+    zoom.querySelector("img").src = img.src; zoom.classList.add("open");
+  }));
+  zoom.addEventListener("click", () => zoom.classList.remove("open"));
+  document.addEventListener("keydown", e => { if (e.key === "Escape") zoom.classList.remove("open"); });
+</script>
+</body>
+</html>

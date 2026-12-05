@@ -14,10 +14,11 @@ DENSITY = {"low": (60, 300, 5), "medium": (30, 180, 10), "high": (15, 90, 20)}
 class VideoProcessor:
     """All frame work: change scores, cuts, capture moments, screenshots, duplicates."""
 
-    def __init__(self, ws, density="medium", fps=2, width=320, cell_diff=12,
+    def __init__(self, ws, density="medium", min_gap=None, max_gap=None, fps=2, width=320, cell_diff=12,
                  still=0.02, major=0.5, settle_frames=3, merge_s=2, dup_cells=0.05):
         self.ws = ws
-        self.min_gap, self.max_gap, self.per_10min = DENSITY[density]
+        preset_min, preset_max, self.per_10min = DENSITY[density]
+        self.min_gap, self.max_gap = min_gap or preset_min, max_gap or preset_max
         self.fps, self.width = fps, width
         self.cell_diff = cell_diff          # mean pixel change (0-255) that marks a cell as changed
         self.still, self.major = still, major

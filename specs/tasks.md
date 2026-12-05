@@ -60,17 +60,17 @@ Tasks are done in order. Each one ends at a **checkpoint**: something you can ru
 
 ## Milestone 4 — Segments and HTML
 
-- [ ] **T9. `SegmentBuilder`**
+- [x] **T9. `SegmentBuilder`**
   - `build`, `_snap` (±3 s to a pause; text boundary only), `_assign`, `save` (§4.5).
   - *Checkpoint:* unit tests check every line is assigned exactly once and no sentence is split; `segments.json` is written.
   - Req: R4.1, R4.2, R6.1
 
-- [ ] **T10. `HtmlRenderer` + template (base notes)**
+- [x] **T10. `HtmlRenderer` + template (base notes)**
   - Jinja2 template from the §7 mock-up: header, segment cards, YouTube time links, embedded images, light/dark theme, click-to-zoom.
   - *Checkpoint:* `notes.html` opens offline in a browser and timestamps jump to the right moment.
   - Req: R5.1–R5.3
 
-- [ ] **T11. `main.py` CLI**
+- [x] **T11. `main.py` CLI**
   - `run` and `render` commands with flags `--density --min-gap --max-gap --out --force --debug`; stage progress `[n/5]`; friendly error exits (§8, §9).
   - *Checkpoint:* `python main.py run <url>` does everything end to end; interrupting and re-running resumes.
   - Req: R1.1, R6.3, R8.1, R8.2
