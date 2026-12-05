@@ -77,15 +77,15 @@ Tasks are done in order. Each one ends at a **checkpoint**: something you can ru
 
 ## Milestone 5 — AI layer (hybrid)
 
-- [ ] **T12. Enrichment support in `HtmlRenderer`**
-  - `_load_enrichment` with the validation rules (§6.2); template adds TL;DR, takeaways, table of contents, chapters, headings, AI summary and code blocks with copy buttons, with AI labels and styling (§7).
+- [x] **T12. Enrichment support in `HtmlRenderer`**
+  - `_load_enrichment` with the validation rules (§6.2); template adds TL;DR, takeaways, table of contents, chapters, headings, **Notes / Transcript tabs** (`_format_notes` for bullets, bold, code), and code blocks with copy buttons, with AI labels and styling (§7).
   - *Checkpoint:* unit tests for valid, partial and bad enrichment; rendering with a hand-made sample file looks right.
-  - Req: R6.2, R6.4, R7.1–R7.5
+  - Req: R6.2, R6.4, R7.1–R7.5, R7.7
 
-- [ ] **T13. `ENRICH.md`**
-  - Step-by-step instructions for Claude: batches of about 15, save after each batch, rules for code, summaries, headings and chapters, then the final render command (§6.1, §6.3).
+- [x] **T13. `ENRICH.md`**
+  - Step-by-step instructions for Claude: batches of about 15, save after each batch, rules for code, rewritten notes (rephrase only, R7.7), headings and chapters, then the final render command (§6.1, §6.3).
   - *Checkpoint:* Claude enriches the test video by following only `ENRICH.md`.
-  - Req: R7.1–R7.6
+  - Req: R7.1–R7.7
 
 ## Milestone 6 — Validation and tuning
 

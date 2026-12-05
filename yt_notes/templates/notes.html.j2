@@ -7,78 +7,169 @@
 <style>
   :root {
     --bg: #fbfaf7; --surface: #ffffff; --text: #1d1d1f; --muted: #6b6b70; --line: #e4e2dc;
-    --accent: #c2410c; --accent-soft: #fff1e8; --shadow: 0 1px 2px rgba(0,0,0,.05), 0 4px 16px rgba(0,0,0,.04);
+    --accent: #c2410c; --accent-soft: #fff1e8; --ai: #f4f1fb; --ai-line: #ddd5f3; --ai-ink: #5b3fb0;
+    --code-bg: #f5f4f0; --shadow: 0 1px 2px rgba(0,0,0,.05), 0 4px 16px rgba(0,0,0,.04);
   }
   @media (prefers-color-scheme: dark) {
     :root {
       --bg: #141416; --surface: #1c1c1f; --text: #ececef; --muted: #9a9aa2; --line: #2c2c31;
-      --accent: #fb923c; --accent-soft: #2a1d14; --shadow: none;
+      --accent: #fb923c; --accent-soft: #2a1d14; --ai: #1f1b2b; --ai-line: #362e52; --ai-ink: #b9a6f5;
+      --code-bg: #121214; --shadow: none;
     }
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--text);
          font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  main { max-width: 920px; margin: 0 auto; padding: 48px 24px 96px; }
   a { color: var(--accent); }
+  code, pre { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: .88em; }
+  :not(pre) > code { background: var(--code-bg); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; }
 
-  header { border-bottom: 1px solid var(--line); padding-bottom: 24px; margin-bottom: 40px; }
+  .layout { max-width: 920px; margin: 0 auto; padding: 48px 24px 96px; }
+  .layout.with-toc { max-width: 1220px; display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 48px; }
+  nav.toc { position: sticky; top: 24px; align-self: start; max-height: calc(100vh - 48px); overflow: auto; font-size: .9rem; }
+  nav.toc h2 { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 6px 0 10px; }
+  nav.toc ol { list-style: none; margin: 0; padding: 0; counter-reset: ch; }
+  nav.toc li { counter-increment: ch; margin: 0 0 4px; }
+  nav.toc a { display: block; color: var(--text); text-decoration: none; padding: 5px 10px; border-radius: 8px; }
+  nav.toc a::before { content: counter(ch) "  "; color: var(--muted); font-variant-numeric: tabular-nums; }
+  nav.toc a:hover { background: var(--accent-soft); }
+  @media (max-width: 860px) {
+    .layout.with-toc { display: block; }
+    nav.toc { position: static; max-height: none; margin-bottom: 32px; border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+  }
+
+  header { border-bottom: 1px solid var(--line); padding-bottom: 24px; margin-bottom: 32px; }
   header h1 { font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1.25; margin: 0 0 12px; letter-spacing: -0.01em; }
   .facts { display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--muted); font-size: .9rem; margin: 0; padding: 0; list-style: none; }
   .facts b { color: var(--text); font-weight: 600; }
+
+  .ai-tag { display: inline-block; font-size: .66rem; font-weight: 700; letter-spacing: .06em; color: var(--ai-ink);
+            background: var(--surface); border: 1px solid var(--ai-line); border-radius: 4px; padding: 0 5px; vertical-align: 2px; margin-left: 6px; }
+  .tldr { background: var(--ai); border: 1px solid var(--ai-line); border-radius: 14px; padding: 18px 22px; margin: 0 0 40px; }
+  .tldr h2 { font-size: 1rem; margin: 0 0 6px; }
+  .tldr p { margin: 0 0 10px; }
+  .tldr h3 { font-size: .9rem; margin: 14px 0 4px; }
+  .tldr ul { margin: 0; padding-left: 20px; }
+
+  .chapter { display: flex; align-items: center; gap: 12px; margin: 48px 0 18px; color: var(--muted);
+             font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; scroll-margin-top: 16px; }
+  .chapter b { color: var(--text); font-size: 1.15rem; letter-spacing: 0; text-transform: none; }
+  .chapter::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
 
   .segment { background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
              box-shadow: var(--shadow); margin: 0 0 28px; overflow: hidden; scroll-margin-top: 16px; }
   .seg-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
               padding: 14px 20px; border-bottom: 1px solid var(--line); }
-  .seg-head h2 { font-size: 1rem; margin: 0; font-weight: 600; }
-  .seg-head .num { color: var(--muted); font-weight: 500; margin-right: 6px; font-variant-numeric: tabular-nums; }
+  .seg-head h2 { font-size: 1.05rem; margin: 0; font-weight: 650; }
+  .seg-head .num { color: var(--muted); font-weight: 500; margin-right: 8px; font-variant-numeric: tabular-nums; }
   .time { font-size: .85rem; font-variant-numeric: tabular-nums; text-decoration: none; white-space: nowrap;
           background: var(--accent-soft); padding: 3px 10px; border-radius: 999px; }
   .time:hover { text-decoration: underline; }
   .shot { display: block; width: 100%; height: auto; cursor: zoom-in; border-bottom: 1px solid var(--line); background: #000; }
-  .transcript { padding: 16px 20px 20px; }
+
+  .tabs { display: flex; gap: 4px; padding: 12px 20px 0; border-bottom: 1px solid var(--line); }
+  .tabs button { font: inherit; font-size: .88rem; color: var(--muted); background: none; border: 0;
+                 border-bottom: 2px solid transparent; padding: 6px 10px 8px; cursor: pointer; }
+  .tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); font-weight: 600; }
+  .panel { padding: 16px 20px 20px; }
+  .panel[hidden] { display: none; }
+  .panel.notes { background: var(--ai); }
+  .panel.notes p { margin: 0 0 10px; }
+  .panel.notes ul { margin: 0 0 10px; padding-left: 22px; }
+  .panel.notes li { margin: 0 0 4px; }
+  .panel.notes > :last-child { margin-bottom: 0; }
   .label { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
   .transcript p { margin: 0; }
   .empty { color: var(--muted); font-style: italic; }
+
+  .code { margin: 14px 0 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--code-bg); }
+  .code-head { display: flex; justify-content: space-between; align-items: center; padding: 4px 6px 4px 12px;
+               font-size: .75rem; color: var(--muted); border-bottom: 1px solid var(--line); }
+  .code-head button { font: inherit; font-size: .75rem; color: var(--text); background: var(--surface);
+                      border: 1px solid var(--line); border-radius: 6px; padding: 2px 10px; cursor: pointer; }
+  .code pre { margin: 0; padding: 12px 14px; overflow-x: auto; line-height: 1.5; }
 
   #zoom { position: fixed; inset: 0; background: rgba(0,0,0,.88); display: none; align-items: center;
           justify-content: center; padding: 16px; cursor: zoom-out; z-index: 10; }
   #zoom.open { display: flex; }
   #zoom img { max-width: 100%; max-height: 100%; border-radius: 6px; }
   footer { color: var(--muted); font-size: .85rem; text-align: center; margin-top: 48px; }
-  @media print { .segment { break-inside: avoid; box-shadow: none; } #zoom { display: none !important; } }
+  @media print {
+    nav.toc, .tabs, .code-head button, #zoom { display: none !important; }
+    .layout.with-toc { display: block; }
+    .panel[hidden] { display: block; }
+    .segment { break-inside: avoid; box-shadow: none; }
+  }
 </style>
 </head>
 <body>
-<main>
-  <header>
-    <h1>{{ meta.title }}</h1>
-    <ul class="facts">
-      <li><b>{{ meta.channel }}</b></li>
-      <li>{{ meta.duration | clock }}</li>
-      <li><a href="{{ meta.url }}">Watch on YouTube</a></li>
-      <li>Transcript: {{ source }}</li>
-      <li>{{ cards | length }} sections</li>
-      <li>Generated {{ meta.generated }}</li>
-    </ul>
-  </header>
+<div class="layout{% if ai.chapters %} with-toc{% endif %}">
+  {% if ai.chapters %}
+  <nav class="toc" aria-label="Contents">
+    <h2>Contents</h2>
+    <ol>{% for ch in ai.chapters %}<li><a href="#ch{{ loop.index }}">{{ ch.title }}</a></li>{% endfor %}</ol>
+  </nav>
+  {% endif %}
+  <main>
+    <header>
+      <h1>{{ meta.title }}</h1>
+      <ul class="facts">
+        <li><b>{{ meta.channel }}</b></li>
+        <li>{{ meta.duration | clock }}</li>
+        <li><a href="{{ meta.url }}">Watch on YouTube</a></li>
+        <li>Transcript: {{ source }}</li>
+        <li>{{ cards | length }} sections</li>
+        <li>Generated {{ meta.generated }}</li>
+      </ul>
+    </header>
 
-  {% for c in cards %}
-  <section class="segment" id="s{{ c.seg.id }}">
-    <div class="seg-head">
-      <h2>Segment {{ c.seg.id }}</h2>
-      <a class="time" href="{{ c.link }}" title="Open this moment on YouTube">▶ {{ c.seg.start | clock }}–{{ c.seg.end | clock }}</a>
-    </div>
-    {% if c.img %}<img class="shot" src="{{ c.img }}" alt="Screenshot at {{ c.seg.capture | clock }}" loading="lazy">{% endif %}
-    <div class="transcript">
-      <p class="label">Transcript</p>
-      {% if c.seg.text %}<p>{{ c.seg.text }}</p>{% else %}<p class="empty">No speech in this part.</p>{% endif %}
-    </div>
-  </section>
-  {% endfor %}
+    {% if ai.tldr or takeaways %}
+    <section class="tldr">
+      <h2>TL;DR <span class="ai-tag">AI</span></h2>
+      {% if ai.tldr %}<p>{{ ai.tldr }}</p>{% endif %}
+      {% if takeaways %}<h3>Key takeaways</h3><ul>{% for t in takeaways %}<li>{{ t }}</li>{% endfor %}</ul>{% endif %}
+    </section>
+    {% endif %}
 
-  <footer>Screenshots and exact transcript from the video. Timestamps open YouTube at that moment.</footer>
-</main>
+    {% set ns = namespace(chapter=0) %}
+    {% for c in cards %}
+    {% if c.chapter %}{% set ns.chapter = ns.chapter + 1 %}
+    <h2 class="chapter" id="ch{{ ns.chapter }}">Chapter {{ ns.chapter }} <b>{{ c.chapter }}</b></h2>
+    {% endif %}
+    <section class="segment" id="s{{ c.seg.id }}">
+      <div class="seg-head">
+        <h2><span class="num">#{{ c.seg.id }}</span>{{ c.heading or "Segment " ~ c.seg.id }}</h2>
+        <a class="time" href="{{ c.link }}" title="Open this moment on YouTube">▶ {{ c.seg.start | clock }}–{{ c.seg.end | clock }}</a>
+      </div>
+      {% if c.img %}<img class="shot" src="{{ c.img }}" alt="Screenshot at {{ c.seg.capture | clock }}" loading="lazy">{% endif %}
+
+      {% if c.notes or c.code %}
+      <div class="tabs" role="tablist">
+        <button role="tab" aria-selected="true" data-tab="notes">Notes <span class="ai-tag">AI</span></button>
+        <button role="tab" aria-selected="false" data-tab="transcript">Transcript</button>
+      </div>
+      <div class="panel notes" data-panel="notes">
+        {{ c.notes }}
+        {% for block in c.code %}
+        <div class="code">
+          <div class="code-head"><span>{{ block.lang or "code" }}</span><button type="button" class="copy">Copy</button></div>
+          <pre><code>{{ block.text }}</code></pre>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="panel transcript" data-panel="transcript" hidden>
+      {% else %}
+      <div class="panel transcript">
+        <p class="label">Transcript</p>
+      {% endif %}
+        {% if c.seg.text %}<p>{{ c.seg.text }}</p>{% else %}<p class="empty">No speech in this part.</p>{% endif %}
+      </div>
+    </section>
+    {% endfor %}
+
+    <footer>Screenshots and exact transcript from the video{% if ai %}; parts marked AI were written by Claude from the transcript and screenshots{% endif %}. Timestamps open YouTube at that moment.</footer>
+  </main>
+</div>
 <div id="zoom" role="dialog" aria-label="Screenshot, full size"><img alt=""></div>
 <script>
   const zoom = document.getElementById("zoom");
@@ -87,6 +178,17 @@
   }));
   zoom.addEventListener("click", () => zoom.classList.remove("open"));
   document.addEventListener("keydown", e => { if (e.key === "Escape") zoom.classList.remove("open"); });
+
+  document.querySelectorAll(".tabs button").forEach(btn => btn.addEventListener("click", () => {
+    const seg = btn.closest(".segment");
+    seg.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-selected", b === btn));
+    seg.querySelectorAll("[data-panel]").forEach(p => p.hidden = p.dataset.panel !== btn.dataset.tab);
+  }));
+
+  document.querySelectorAll(".copy").forEach(btn => btn.addEventListener("click", async () => {
+    await navigator.clipboard.writeText(btn.closest(".code").querySelector("code").innerText);
+    btn.textContent = "Copied"; setTimeout(() => btn.textContent = "Copy", 1500);
+  }));
 </script>
 </body>
 </html>

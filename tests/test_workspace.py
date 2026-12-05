@@ -1,7 +1,7 @@
 from dataclasses import asdict
 
 from yt_notes.models import Segment
-from yt_notes.workspace import Workspace
+from yt_notes.workspace import Workspace, safe_name, video_folder
 
 
 def test_json_round_trip(tmp_path):
@@ -36,3 +36,20 @@ def test_clear_keeps_downloads(tmp_path):
     ws.clear()
     assert ws.has("meta.json") and ws.has("video.mp4")
     assert not ws.has("segments.json") and not ws.has("frames")
+
+
+def test_safe_name_removes_characters_windows_rejects():
+    assert safe_name('C++: "Pointers" / Refs?  <Part 1>.') == "C++ Pointers Refs Part 1"
+    assert safe_name("a" * 200) == "a" * 80
+    assert safe_name("???") == "video"
+
+
+def test_video_folder_uses_title_and_id(tmp_path):
+    meta = {"id": "abc123", "title": "My: Video"}
+    assert video_folder(tmp_path, meta).name == "My Video [abc123]"
+
+
+def test_video_folder_reuses_existing_folder_after_title_change(tmp_path):
+    (tmp_path / "Old Title [abc123]").mkdir()
+    meta = {"id": "abc123", "title": "New Title"}
+    assert video_folder(tmp_path, meta).name == "Old Title [abc123]"

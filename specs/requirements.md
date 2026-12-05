@@ -73,12 +73,14 @@ Acceptance criteria use the "WHEN … THE TOOL SHALL …" format so each one can
 - R6.4 WHEN no `enrichment.json` exists, THE TOOL SHALL render base notes only.
 
 ### R7 — AI layer (written by Claude, rendered by the tool)
-- R7.1 **Heading and summary per segment:** a short title and a 2–3 line plain-English explanation of what is happening on screen and why.
+- R7.1 *(changed 2026-12-05)* **Heading and rewritten notes per segment:** a short title, plus the segment's content rewritten in clear technical English, the way a technical writer would explain it. Claude uses both the transcript and the screenshot. The notes may use paragraphs, bullet lists, **bold** and `inline code`, and are usually shorter than the transcript.
 - R7.2 **Code and commands on screen:** the commands, code snippets, file names, and URLs visible in the screenshot, shown as copyable code blocks. Claude transcribes only what is actually visible and does not invent anything.
 - R7.3 **Chapters and table of contents:** consecutive segments grouped into named chapters, with a clickable table of contents at the top.
 - R7.4 **TL;DR and key takeaways** at the top of the page: what the video teaches, the main steps, and any gotchas or warnings the presenter mentions.
 - R7.5 AI-written content SHALL be visually marked as AI-generated and kept separate from the exact transcript. The transcript is always the source of truth.
+  *(added 2026-12-05)* Each segment SHALL show two tabs: **Notes** (the AI rewrite, open by default) and **Transcript** (the exact words). Without enrichment, the transcript is shown on its own.
 - R7.6 For long videos (more than about 60 segments), enrichment SHALL work in batches so that one Claude pass doesn't need every screenshot at once.
+- R7.7 *(added 2026-12-05)* **Rewrite rules:** the notes only rephrase. They SHALL NOT add facts, opinions or advice that are not in the transcript or visible on screen. Technical terms, names, numbers and commands stay exact. Filler ("so", "right?", greetings, calls to like and subscribe) is dropped.
 
 ### R8 — Long video support (≤ 120 min)
 - R8.1 Every pipeline stage SHALL cache its output. Re-running the tool **resumes** from the last completed stage instead of starting over.
@@ -94,7 +96,7 @@ Acceptance criteria use the "WHEN … THE TOOL SHALL …" format so each one can
 | N3 | Performance, for a 120-minute video with captions on a typical laptop: about 10 minutes or less excluding download time. Whisper fallback may take 30+ minutes and SHALL show progress. |
 | N4 | Output size for a 120-minute video: HTML file ≤ 25 MB (screenshots saved as JPEG, about 1280 px wide). |
 | N5 | Works offline after download, except the Whisper model, which downloads once. |
-| N6 | Each run stores everything in its own folder `output/<video-id>/`, so a finished run is self-contained and can be re-rendered later. |
+| N6 | Each run stores everything in its own folder `output/<title> [<id>]/`, so a finished run is self-contained and can be re-rendered later. |
 | N7 | Downloaded files are untrusted data. The tool only reads them and never executes them. |
 | N8 | Code style: small, simple classes with short methods. Video work lives in one class and audio/transcript work in another. Keep the total amount of code small and easy to read. |
 
@@ -114,3 +116,4 @@ None at the moment. Add any here during review.
 ## 8. Approval
 
 - [x] Requirements approved by user (2026-12-05) → proceed to `design.md`
+- [x] Change 2026-12-05 (R7.1, R7.5, R7.7: rewritten notes in a Notes tab, exact transcript in a Transcript tab) approved by user (2026-12-05)

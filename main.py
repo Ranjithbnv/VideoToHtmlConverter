@@ -15,7 +15,7 @@ from yt_notes.models import ToolError
 from yt_notes.renderer import HtmlRenderer
 from yt_notes.segments import SegmentBuilder
 from yt_notes.video import VideoProcessor
-from yt_notes.workspace import Workspace
+from yt_notes.workspace import Workspace, video_folder
 
 
 class Pipeline:
@@ -28,7 +28,7 @@ class Pipeline:
         self._stage(1, "Download")
         dl = Downloader(self.args.url)
         meta = dl.fetch_meta()
-        ws = Workspace(f"{self.args.out}/{meta['id']}")
+        ws = Workspace(video_folder(self.args.out, meta))
         if self.args.force:
             ws.clear()
         meta = self._download(dl, ws, meta)
@@ -121,8 +121,8 @@ def parse_args(argv):
     run.add_argument("--out", default="output", help="output folder (default: output)")
     run.add_argument("--force", action="store_true", help="redo everything except the download")
     run.add_argument("--debug", action="store_true", help="also write debug/scores.png")
-    render = sub.add_parser("render", help="rebuild notes.html from saved data")
-    render.add_argument("folder", help="e.g. output/<video-id>")
+    render = sub.add_parser("render", help="rebuild the HTML page from saved data")
+    render.add_argument("folder", help='e.g. "output/<title> [<video-id>]"')
     return p.parse_args(argv)
 
 

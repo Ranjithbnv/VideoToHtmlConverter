@@ -33,7 +33,7 @@
                 │                           enrichment.json
                 ▼                                  │
         ┌──────────────┐ ◄─────────────────────────┘
-        │ HtmlRenderer │──► notes.html
+        │ HtmlRenderer │──► <title>.html
         └──────────────┘
 ```
 
@@ -64,7 +64,7 @@ youtube to html Converter/
 ├── ENRICH.md            # Instructions Claude follows for the AI step
 ├── requirements.txt     # yt-dlp, opencv-python, numpy, jinja2 (+ optional faster-whisper)
 ├── specs/               # requirements.md, design.md, tasks.md
-└── output/<video-id>/   # one folder per video (git-ignored)
+└── output/<title> [<id>]/  # one folder per video (git-ignored)
 ```
 
 **Code style rules (N8):**
@@ -95,7 +95,7 @@ class Segment:
 ## 4. Classes
 
 ### 4.1 `Workspace` — folders and caching
-Every file for one video lives in `output/<video-id>/`. A stage counts as **done** if its output file exists, which is how resume works (R8.1). `--force` deletes the cached files and starts again.
+Every file for one video lives in `output/<title> [<id>]/`, named after the video so it is easy to find (added 2026-12-05). A re-run finds the folder by its id, even if the title changed. A stage counts as **done** if its output file exists, which is how resume works (R8.1). `--force` deletes the cached files and starts again.
 
 | Method | Purpose |
 |---|---|
@@ -109,7 +109,7 @@ Every file for one video lives in `output/<video-id>/`. A stage counts as **done
 | Transcript | `transcript.json` |
 | Scene scores | `scores.npy` |
 | Segments | `segments.json`, `frames/*.jpg` |
-| Render | `notes.html` |
+| Render | `<title>.html` |
 
 ### 4.2 `Downloader` — yt-dlp wrapper
 | Method | Purpose |
@@ -157,7 +157,7 @@ All frame work lives here. It is the heart of the tool, explained in section 5.
 ### 4.6 `HtmlRenderer` — the output page
 | Method | Purpose |
 |---|---|
-| `render(meta, segments, enrichment)` | Fills the Jinja2 template and writes `notes.html` |
+| `render(meta, segments, enrichment)` | Fills the Jinja2 template and writes `<title>.html` |
 | `_embed(image_path)` | Converts a JPEG to a `data:` URI so the page is self-contained (R5.1) |
 | `_load_enrichment()` | Reads and validates `enrichment.json`. Bad fields cause a warning and are skipped, never a crash (R6.2) |
 | `_yt_link(t)` | `https://youtu.be/<id>?t=<seconds>` (R5.2) |
@@ -207,14 +207,14 @@ All thresholds are constructor arguments with the defaults above. `--debug` writ
 ## 6. Hybrid AI step
 
 ### 6.1 Workflow
-1. The user runs `python main.py run <url>`. Base `notes.html` and `segments.json` are ready.
-2. The user asks Claude in Claude Code: *"enrich output/<video-id>"*.
+1. The user runs `python main.py run <url>`. Base `<title>.html` and `segments.json` are ready.
+2. The user asks Claude in Claude Code: *"enrich output/<title> [<id>]"*.
 3. Claude follows `ENRICH.md`:
    - Reads `segments.json` and looks at the screenshots in **batches of about 15 segments** (R7.6).
    - Writes each segment's `heading`, `summary` and `code` into `enrichment.json` as it goes, so progress is saved after every batch.
    - Finally reads all the headings and summaries and writes `chapters`, `tldr` and `takeaways`.
-   - Runs `python main.py render output/<video-id>`.
-4. The user opens the enriched `notes.html`.
+   - Runs `python main.py render "output/<title> [<id>]"`.
+4. The user opens the enriched `<title>.html`.
 
 ### 6.2 `enrichment.json` schema
 ```json
@@ -229,7 +229,7 @@ All thresholds are constructor arguments with the defaults above. `--debug` writ
   "segments": {
     "1": {
       "heading": "Creating a virtual environment",
-      "summary": "2-3 plain-English lines on what is happening and why.",
+      "notes": "Rewritten explanation. Blank line = new paragraph; \"- \" = bullet; **bold**; `code`.",
       "code": [ { "lang": "bash", "text": "python -m venv .venv" } ]
     }
   }
@@ -240,10 +240,11 @@ All thresholds are constructor arguments with the defaults above. `--debug` writ
 - Unknown segment ids are ignored with a warning.
 - Chapters must have `start_segment` values in ascending order. If not, chapters are ignored with a warning.
 - Text is HTML-escaped by Jinja2 autoescape.
+- `notes` uses a small, safe formatting subset: the text is HTML-escaped first, then only paragraphs, `- ` bullets, `**bold**`, `*italic*` and `` `code` `` are turned into HTML (bold and italic never apply inside code) (about 15 lines in `HtmlRenderer._format_notes`). Anything else shows as plain text.
 
 ### 6.3 Rules in `ENRICH.md` for Claude
 - `code` only contains text **visible in the screenshot**. If text is unreadable, skip it and never guess (R7.2).
-- `summary` explains the presenter's point and must not contradict the transcript (R7.5).
+- `notes` rewrites the segment in clear technical English, using the transcript **and** the screenshot (R7.1). Rephrase only: no new facts, opinions or advice; keep terms, names, numbers and commands exact; drop filler (R7.7). Usually shorter than the transcript; use bullets for lists of steps or components.
 - Headings are 3–7 words. Chapters are 3–10 per video.
 
 ## 7. HTML page design (R5, R7)
@@ -264,16 +265,17 @@ All thresholds are constructor arguments with the defaults above. `--debug` writ
 │               │ │           [ screenshot ]                │   │
 │               │ │       (click to view full size)         │   │
 │               │ └─────────────────────────────────────────┘   │
-│               │ AI summary: Creates an isolated env so …      │
+│               │ [ Notes (AI) ]  [ Transcript ]   ← tabs        │
+│               │ Notes: rewritten explanation, bullets, …      │
 │               │ ┌ bash ──────────────────────── [copy] ┐      │
 │               │ │ python -m venv .venv                 │      │
 │               │ └──────────────────────────────────────┘      │
-│               │ Transcript (exact):                           │
-│               │ "so the first thing we're gonna do is …"      │
+│               │ (Transcript tab: the exact words, unchanged)  │
 └───────────────┴──────────────────────────────────────────────┘
 ```
 - **Without enrichment:** no TL;DR box, no table of contents, and headings read "Segment 3 · 04:12–05:40".
 - AI-written blocks get a small **AI** label and a tinted background. The transcript uses a plain style (R7.5).
+- *(changed 2026-12-05)* Each segment has two tabs: **Notes** (AI rewrite, open by default) and **Transcript** (exact words). Tabs are plain buttons plus a few lines of JavaScript; when printing, both are shown. Without enrichment there are no tabs, just the transcript.
 - Light and dark themes follow the system setting. Everything is in one file with inline CSS and a few lines of JavaScript for copy and zoom.
 - Size estimate for 120 min: about 120 screenshots × about 120 KB ≈ 15 MB, within the 25 MB limit (N4).
 
@@ -312,3 +314,4 @@ Progress is printed per stage, for example `[2/5] Scene analysis  6120/14400 fra
 
 ## 11. Approval
 - [x] Design approved by user (2026-12-05) → proceed to `tasks.md`
+- [x] Change 2026-12-05 (§6.2 `notes` field, §6.3 rewrite rules, §7 Notes/Transcript tabs) approved by user (2026-12-05)

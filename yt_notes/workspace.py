@@ -1,10 +1,28 @@
 import json
+import re
 import shutil
 from pathlib import Path
 
 # Files from the download stage. --force keeps these so a long video
 # is not downloaded again.
 DOWNLOADS = {"video.mp4", "meta.json", "captions.en.json3"}
+
+
+def safe_name(text, limit=80):
+    """A video title usable as a Windows file or folder name."""
+    text = re.sub(r'[<>:"/\\|?*\x00-\x1f]', " ", text)
+    text = " ".join(text.split())[:limit]
+    return text.rstrip(" .") or "video"
+
+
+def video_folder(out, meta):
+    """output/<title> [<id>]. Reuses an existing folder for the same video id, even if the title changed."""
+    out = Path(out)
+    if out.is_dir():
+        for d in out.iterdir():
+            if d.is_dir() and d.name.endswith(f"[{meta['id']}]"):
+                return d
+    return out / f"{safe_name(meta['title'])} [{meta['id']}]"
 
 
 class Workspace:
