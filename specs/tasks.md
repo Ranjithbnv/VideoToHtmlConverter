@@ -49,8 +49,8 @@ Tasks are done in order. Each one ends at a **checkpoint**: something you can ru
   - Req: R3.1, R3.2, R8.2, R8.3
 
 - [x] **T7. `VideoProcessor`: cuts and capture moments**
-  - `find_cuts` (merge, min gap, max gap, density presets) and `pick_capture` (last settled run) (§5.2–§5.4).
-  - *Checkpoint:* unit tests on synthetic score arrays cover each rule.
+  - `ShotFinder` (distinct settled screens: build, revisit, moved canvas), `find_cuts` (one per shot, max gap, density cap) and `pick_captures` (§4.4b, §5.2b–§5.4).
+  - *Checkpoint:* unit tests on synthetic slides and shots cover each rule.
   - Req: R3.3–R3.5
 
 - [x] **T8. `VideoProcessor`: screenshots, duplicates, debug chart**
@@ -71,7 +71,7 @@ Tasks are done in order. Each one ends at a **checkpoint**: something you can ru
   - Req: R5.1–R5.3
 
 - [x] **T11. `main.py` CLI**
-  - `run` and `render` commands with flags `--density --min-gap --max-gap --out --force --debug`; stage progress `[n/5]`; friendly error exits (§8, §9).
+  - `run` and `render` commands with flags `--density --min-show --max-gap --out --force --debug`; stage progress `[n/5]`; friendly error exits (§8, §9).
   - *Checkpoint:* `python main.py run <url>` does everything end to end; interrupting and re-running resumes.
   - Req: R1.1, R6.3, R8.1, R8.2
 
@@ -89,13 +89,19 @@ Tasks are done in order. Each one ends at a **checkpoint**: something you can ru
 
 ## Milestone 6 — Validation and tuning
 
-- [ ] **T14. End-to-end runs and tuning**
+- [x] **T14. End-to-end runs and tuning**
   - Three real videos: about 10 min with captions; one without captions; about 2 h (§10).
   - Use `--debug` charts to tune the thresholds in §5.
   - *Checkpoint:* 5–10 screenshots per 10 min on the medium preset; no blurred or mid-scroll frames; the 2 h video processes in about 10 min (excluding download); HTML ≤ 25 MB.
   - Req: R3.4, N3, N4
+  - *Results (2026-12-05):*
+    - 11-min video (9Ek2cvIHq1c, Tamil original with English dub, no usable English captions): Whisper on GPU 37 s; 12 screenshots; full run 77 s.
+    - 110-min video (S2vUYLVJA-E, English, 20 dubbed audio tracks): full run 5 min 56 s, of which download about 2 min 50 s, scene scan 2 min 47 s, screenshots 17 s; 72 screenshots (6.5 per 10 min); HTML 6.8 MB.
+    - Screenshots settled on both; webcam overlay ignored; no thresholds needed changing.
+    - Fixes found: original-language check used caption tracks and misfired on dubbed English videos (now uses yt-dlp's `language`); chart minute labels overlapped on long videos.
+    - Slide check on the 110-min video (47 numbered slides): the major-change rule missed 11 slides (same template, only text changed; short slides under the 30 s gap). Replaced by `ShotFinder` (§5.2b) with a minimum time on screen instead of a minimum gap. Then all slides were captured, but the whiteboard part gave 46 shots of one panned/zoomed drawing; the moved-canvas rule cut that to about 20. Result: 67 sections (6.1 per 10 min), full run 3 min 36 s after the download.
 
-- [ ] **T15. README**
+- [x] **T15. README**
   - Install, usage, the enrichment step, and troubleshooting.
   - *Checkpoint:* a fresh reader can run the tool using only the README.
 

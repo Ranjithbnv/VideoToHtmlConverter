@@ -90,10 +90,15 @@ class Downloader:
                     return url, kind
         return None, None
 
-    @staticmethod
-    def _spoken_in_other_language(auto):
-        """YouTube marks the spoken language's caption track '<lang>-orig' (R2.5)."""
-        return any(k.endswith("-orig") and not k.startswith("en") for k in auto)
+    def _spoken_in_other_language(self, auto):
+        """True if the video was recorded in a language other than English (R2.5).
+        yt-dlp's 'language' is the original spoken language. Without it, fall back to the
+        '<lang>-orig' caption tracks (dubbed videos have one per dub, so any 'en-orig' means English)."""
+        lang = self.info.get("language")
+        if not lang:
+            origs = [k[:-len("-orig")] for k in auto if k.endswith("-orig")]
+            lang = "en" if not origs or any(o.startswith("en") for o in origs) else origs[0]
+        return not lang.lower().startswith("en")
 
     @staticmethod
     def _json3_url(formats):

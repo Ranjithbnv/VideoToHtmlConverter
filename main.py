@@ -1,6 +1,6 @@
 """yt-notes: turn a YouTube coding video into one HTML page of screenshots and transcript.
 
-    python main.py run <url> [--density low|medium|high] [--min-gap S] [--max-gap S]
+    python main.py run <url> [--density low|medium|high] [--min-show S] [--max-gap S]
                              [--out DIR] [--force] [--debug]
     python main.py render <video-folder>
 """
@@ -39,15 +39,16 @@ class Pipeline:
         print(f"  {len(lines)} lines from {source}")
 
         self._stage(3, "Scene analysis")
-        vp = VideoProcessor(ws, self.args.density, self.args.min_gap, self.args.max_gap)
-        scores = vp.compute_scores()
+        vp = VideoProcessor(ws, self.args.density, self.args.min_show, self.args.max_gap)
+        scores, shots = vp.analyse()
+        print(f"  {len(shots)} distinct screens")
 
         self._stage(4, "Screenshots and segments")
         builder = SegmentBuilder(ws)
         if ws.has("segments.json"):
             segments = builder.load()
         else:
-            segments = self._make_segments(ws, vp, scores, builder, lines, audio.find_pauses(lines))
+            segments = self._make_segments(ws, vp, scores, shots, builder, lines, audio.find_pauses(lines))
         print(f"  {len(segments)} segments")
 
         self._stage(5, "Render")
@@ -79,11 +80,10 @@ class Pipeline:
         dl.download_video(ws)
         return meta
 
-    def _make_segments(self, ws, vp, scores, builder, lines, pauses):
+    def _make_segments(self, ws, vp, scores, shots, builder, lines, pauses):
         duration = len(scores) / vp.fps
-        cuts = vp.find_cuts(scores)
-        bounds = [0.0] + cuts + [duration]
-        captures = [vp.pick_capture(scores, a, b) for a, b in zip(bounds, bounds[1:])]
+        cuts = vp.find_cuts(scores, shots)
+        captures = vp.pick_captures(scores, shots, cuts)
         cuts, captures = self._grab_screenshots(ws, vp, cuts, captures)
         if self.args.debug:
             vp.save_debug_chart(scores, cuts, captures)
@@ -116,7 +116,7 @@ def parse_args(argv):
     run = sub.add_parser("run", help="download, analyse and render a video")
     run.add_argument("url")
     run.add_argument("--density", choices=["low", "medium", "high"], default="medium")
-    run.add_argument("--min-gap", type=float, help="min seconds between screenshots")
+    run.add_argument("--min-show", type=float, help="seconds a screen must stay up to get its own screenshot")
     run.add_argument("--max-gap", type=float, help="max seconds between screenshots")
     run.add_argument("--out", default="output", help="output folder (default: output)")
     run.add_argument("--force", action="store_true", help="redo everything except the download")

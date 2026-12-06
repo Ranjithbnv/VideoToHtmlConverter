@@ -21,7 +21,7 @@ claude --resume        # or pick from a list of past conversations
 
 In VS Code, open the Claude Code panel and pick the conversation from its history.
 
-Then say: **"continue with Milestone 6"**.
+Then say what you want next, for example **enrich "output\Video Title [VIDEO_ID]"**.
 
 ## 3. Run the tool
 
@@ -41,8 +41,9 @@ The result is in `output\Video Title [VIDEO_ID]\Video Title.html`, named after t
 
 | Option | What it does |
 |---|---|
-| `--density low\|medium\|high` | Screenshots per 10 min: 3–5, 5–10 (default) or 10–20 |
-| `--min-gap 20` / `--max-gap 120` | Seconds allowed between screenshots |
+| `--density low\|medium\|high` | At most 4, 7 (default) or 12 screenshots per 10 min |
+| `--min-show 15` | Ignore screens shown for less than this many seconds (default 10) |
+| `--max-gap 120` | Longest stretch without a screenshot, in seconds (default 180) |
 | `--force` | Redo everything except the download (needed after changing `--density`) |
 | `--debug` | Also save `debug\scores.png`, showing why each screenshot was picked |
 | `--out DIR` | Output folder (default: `output`) |
@@ -74,7 +75,7 @@ Claude follows [ENRICH.md](ENRICH.md): it reads the transcript, looks at every s
 - [x] Milestone 3: screenshot selection
 - [x] Milestone 4: segments, HTML page, `main.py`
 - [x] Milestone 5: AI layer (Notes/Transcript tabs, code blocks, chapters, TL;DR) and `ENRICH.md`
-- [ ] **Milestone 6: testing on more videos (one without captions, one about 2 h), README** ← next
+- [x] Milestone 6: testing on more videos, distinct-screen screenshots, presenter-voice notes, README
 
 GitHub: https://github.com/Ranjithbnv/VideoToHtmlConverter (one commit per milestone).
 

@@ -136,15 +136,24 @@ All frame work lives here. It is the heart of the tool, explained in section 5.
 
 | Method | Purpose |
 |---|---|
-| `compute_scores()` | Reads a 2 fps, 320 px-wide grayscale stream through an ffmpeg pipe into numpy. For each frame it computes a change score and caches the results to `scores.npy` (R8.3) |
+| `analyse()` | Reads a 2 fps, 320 px-wide grayscale stream through an ffmpeg pipe into numpy. Computes a change score per frame and keeps one thumbnail per second for `ShotFinder`. Caches `scores.npy` and `shots.json` (R8.3) |
 | `_cell_changes(prev, cur)` | 16×9 grid, returns which cells changed |
 | `_static_mask(changes)` | Cells changing more than 50% of the time (webcam, clock), excluded from scores |
 | `_is_scroll(prev, cur)` | OpenCV `phaseCorrelate`: True if the frame is the previous one shifted vertically by less than half the screen |
-| `find_cuts()` | Major-change times, filtered with the density rules (5.3) |
+| `find_cuts(scores, shots)` | One cut per shot, then the density rules (5.3) |
+| `pick_captures(scores, shots, cuts)` | Each segment's last shot capture, else `pick_capture` (5.4) |
 | `pick_capture(start, end)` | Last settled moment inside the segment (5.4) |
 | `grab_frame(t, path)` | ffmpeg `-ss t` on the **full-res** video, saves a JPEG 1280 px wide at quality 80 (N4) |
 | `is_duplicate(a, b)` | Low-res frame difference below a threshold (R3.6) |
 | `save_debug_chart()` | `--debug` only: draws the score timeline with cut and capture markers as a PNG using OpenCV (no extra dependency) |
+
+### 4.4b `ShotFinder` — distinct screens (`yt_notes/shots.py`)
+| Method | Purpose |
+|---|---|
+| `find(thumbs, ignore)` | One shot per distinct settled screen (5.2). Webcam cells are blanked first |
+| `_screens(thumbs)` | Stretches that stay still for at least `min_show` seconds |
+| `_kept(a, b)` | Share of a's content cells (Canny edges, aligned with `phaseCorrelate`) still present in b: build test and novelty |
+| `_moved_view(a, b)` | ORB features: b is a's canvas panned or zoomed (≥ 30 matches fitting one non-zero shift/zoom, spread over ≥ 10% of a's content cells) |
 
 ### 4.5 `SegmentBuilder` — joining video and transcript
 | Method | Purpose |
@@ -180,17 +189,26 @@ All frame work lives here. It is the heart of the tool, explained in section 5.
 
 **Settled** = at least 3 consecutive frames (1.5 s) that are still.
 
-### 5.3 Finding cuts (density rules)
-| Preset | Screenshots per 10 min | min gap | max gap |
-|---|---|---|---|
-| `low` | 3–5 | 60 s | 300 s |
-| `medium` **(default)** | 5–10 | 30 s | 180 s |
-| `high` | 10–20 | 15 s | 90 s |
+### 5.2b Shots: distinct settled screens (`ShotFinder`)
+Major-change scores alone miss new slides on the same template (only the text changes) and over-count drawings. So shots work on one thumbnail per second:
+1. A **settled screen** is a stretch where the picture stays still (< 2% of cells change per second); settled moments within 5% of each other are the same screen. Screens shown less than `min_show` seconds are ignored.
+2. Each screen is compared with the previous shot:
+   - **Build or near-duplicate:** ≥ 95% of the previous content is still there, or < 8% of cells differ. The shot is replaced by the fuller screen.
+   - **Revisit:** it matches an earlier shot. Its time joins the previous shot; the picture is unchanged.
+   - **Moved canvas:** the same whiteboard panned or zoomed (`_moved_view`). The shot takes the latest view, until the shot is `max_gap` seconds long. Shared fixed elements (logo, phone mockup, app toolbar) match without moving, so different slides never merge this way.
+   - Otherwise a **new shot**, with novelty = 1 − share of the previous content kept.
+3. Tested on a 110-min talk: all 47 slides captured; the 46-min whiteboard part went from 46 to about 20 shots; 67 sections in total.
 
-1. Take all major-change times and merge any within 2 s of each other into one cut.
-2. Go through the cuts in time order. If a cut is closer than **min gap** to the previous kept cut, keep the one with the higher score.
-3. If two cuts are more than **max gap** apart, add a cut at the highest-scoring minor change in that stretch, and repeat until no gap is too long.
-4. If there are still more cuts than the preset allows, drop the weakest until the count fits.
+### 5.3 Finding cuts (density rules)
+| Preset | Max screenshots per 10 min | min show | max gap |
+|---|---|---|---|
+| `low` | 4 | 20 s | 300 s |
+| `medium` **(default)** | 7 | 10 s | 180 s |
+| `high` | 12 | 6 s | 90 s |
+
+1. Each shot's start is a cut (except those within `min show` of either end).
+2. If two cuts are more than **max gap** apart, add a cut at the highest-scoring minor change in that stretch, and repeat until no gap is too long.
+3. If there are more cuts than the preset allows, drop the least new first (filler cuts count as novelty 0).
 
 ### 5.4 Choosing the capture moment
 For a segment `[start, end)`:
@@ -244,7 +262,7 @@ All thresholds are constructor arguments with the defaults above. `--debug` writ
 
 ### 6.3 Rules in `ENRICH.md` for Claude
 - `code` only contains text **visible in the screenshot**. If text is unreadable, skip it and never guess (R7.2).
-- `notes` rewrites the segment in clear technical English, using the transcript **and** the screenshot (R7.1). Rephrase only: no new facts, opinions or advice; keep terms, names, numbers and commands exact; drop filler (R7.7). Usually shorter than the transcript; use bullets for lists of steps or components.
+- `notes` rewrites what the presenter says in the segment, in their own teaching voice, at about 60–80% of the transcript's length; the previous and next segments are read for context; the screenshot is for spelling, code and context (R7.1, R7.7). Rephrase only: no new facts, opinions or advice; keep terms, names, numbers and commands exact; drop chatter. Bullets for lists of steps or components.
 - Headings are 3–7 words. Chapters are 3–10 per video.
 
 ## 7. HTML page design (R5, R7)
@@ -282,7 +300,7 @@ All thresholds are constructor arguments with the defaults above. `--debug` writ
 ## 8. CLI
 
 ```
-python main.py run <url> [--density low|medium|high] [--min-gap S] [--max-gap S]
+python main.py run <url> [--density low|medium|high] [--min-show S] [--max-gap S]
                          [--out DIR] [--force] [--debug]
 python main.py render <video-folder>
 ```
@@ -302,7 +320,8 @@ Progress is printed per stage, for example `[2/5] Scene analysis  6120/14400 fra
 
 - **Unit tests (pytest), pure logic only, no network:**
   - json3 parsing and cleanup
-  - cut finding on synthetic score arrays (min and max gap, density cap)
+  - shot finding on synthetic slides (new slide, build, revisit, short screen, pan, whiteboard zoom, shared panel, webcam)
+  - cut finding on synthetic shots (end cutoff, max gap, density cap)
   - capture picking (last settled run)
   - transcript-to-segment assignment and pause snapping
   - enrichment validation

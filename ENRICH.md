@@ -40,15 +40,17 @@ Every field is optional. Keys in `segments` are segment ids as strings. Chapter 
 
 ## Rules for `notes` (the main text: shown first, in the Notes tab)
 
-Rewrite the segment the way a **technical writer** would explain it to a developer.
+Rewrite what the presenter **says** in this segment, **in the presenter's own teaching voice**, as clean written prose.
 
-- **Rephrase only.** Use what is said in `text` and what is visible in the screenshot. Never add facts, opinions, advice, versions or best practices the presenter did not give.
-- **Keep it exact:** technical terms, library, class and function names, numbers and commands stay as said or shown. Use the screenshot to spell names correctly (Whisper may mishear them), for example `AnalyzerEngine`, not "analyser engine".
-- **Drop filler:** "so", "right?", "okay guys", repetition, greetings, "like and subscribe", "let me know in the comments".
-- **Shorter than the transcript**, usually 40–70% of its length. A segment that is only an intro or an outro can be one or two sentences.
-- **Structure:** short paragraphs. Use `- ` bullets for steps, components, options or lists of checks. Use `**bold**` for the key term of a point, `*italic*` for quoted examples, and `` `code` `` for names from code. Nothing else: no headings, tables, links or HTML.
-- **Explain the why** when the presenter gives it (why a step exists, what problem it solves). Don't invent one when they don't.
-- If the transcript and the screen disagree, describe what the screen shows and keep the presenter's wording for their claim.
+- **The transcript is the source.** Explain what is said, not what the slide says. Use the screenshot only to spell names correctly (Whisper mishears them), read code, and know what the presenter is pointing at.
+- **Write as the presenter.** First person ("I", "we", "you"), the way they teach: keep their explanations, reasoning, analogies, examples, the questions they put to the audience and their answers, their opinions and predictions. Answers to audience questions stay in, phrased as "Someone asked ...".
+- **Keep the substance, drop the chatter.** Remove "clear everyone?", "quick plus one", "yes or no?", unmuting, greetings, repeats and false starts. Everything that teaches stays.
+- **Length:** about 60–80% of the transcript's words. A segment that is mostly chatter can be much shorter.
+- **Read the neighbours.** Also read the previous and next segment's `text`. Boundaries can cut a sentence or a thought: finish the thought that starts here, and don't repeat what the neighbour covers.
+- **Rephrase only.** Never add facts, opinions, advice, versions or best practices that are not in the transcript or on screen.
+- **Keep it exact:** technical terms, library, class and function names, numbers and commands stay as said or shown.
+- **Structure:** short paragraphs. Use `- ` bullets for steps, components, options or lists. Use `**bold**` for the key term of a point, `*italic*` for quoted examples, and `` `code` `` for names from code. Nothing else: no headings, tables, links or HTML.
+- If the transcript and the screen disagree, keep the presenter's words for their claim and note what the screen shows.
 
 ## Rules for `heading`
 

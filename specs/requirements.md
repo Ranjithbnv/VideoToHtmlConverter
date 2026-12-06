@@ -50,11 +50,11 @@ Acceptance criteria use the "WHEN … THE TOOL SHALL …" format so each one can
 - R2.5 *(added 2026-12-05)* WHEN the video was originally spoken in another language, YouTube's "English" captions are a machine translation and are not word-for-word. THE TOOL SHALL skip them and use Whisper on the English audio.
 
 ### R3 — Screenshot selection (coding and demo videos)
-- R3.1 THE TOOL SHALL create a new segment only for a **major visual change**, such as a new file or tab, a different application, a terminal or browser opening, or a new slide.
+- R3.1 THE TOOL SHALL create a new segment for each **distinct settled screen**, such as a new slide (even on the same template), a new file or tab, a different application, or a terminal or browser opening. A screen that only adds to the previous one (slide build, more code, more drawing) or nearly repeats it replaces it; a screen shown earlier (revisited slide) gets no new segment; the same canvas panned or zoomed (whiteboard) stays one segment for up to the max gap.
 - R3.2 THE TOOL SHALL ignore **minor changes**: typing, cursor movement, small scrolls, hover highlights, and the presenter's webcam overlay.
 - R3.3 THE TOOL SHALL capture a **settled** frame, meaning one where the screen has stopped changing. It shall never capture mid-transition or mid-scroll. Within a segment it SHALL capture the **last** settled frame before the next major change, so typed code appears complete.
-- R3.4 THE TOOL SHALL default to **5–10 screenshots per 10 minutes**, adjustable with `--density low|medium|high`.
-- R3.5 THE TOOL SHALL keep the time between screenshots within limits: at least 30 seconds and at most 180 seconds by default, both configurable. If no major change happens within the maximum, it captures a frame anyway.
+- R3.4 THE TOOL SHALL default to **at most 7 screenshots per 10 minutes**, adjustable with `--density low|medium|high` (at most 4 / 7 / 12). Over the limit, the screens that add least are dropped first.
+- R3.5 THE TOOL SHALL ignore screens shown for less than a **minimum time** (10 seconds by default), and keep at most 180 seconds between screenshots by default, both configurable. If no new screen appears within the maximum, it captures a frame anyway.
 - R3.6 THE TOOL SHALL drop a screenshot that is a near-duplicate of the previous one.
 
 ### R4 — Segment ↔ transcript mapping
@@ -80,7 +80,7 @@ Acceptance criteria use the "WHEN … THE TOOL SHALL …" format so each one can
 - R7.5 AI-written content SHALL be visually marked as AI-generated and kept separate from the exact transcript. The transcript is always the source of truth.
   *(added 2026-12-05)* Each segment SHALL show two tabs: **Notes** (the AI rewrite, open by default) and **Transcript** (the exact words). Without enrichment, the transcript is shown on its own.
 - R7.6 For long videos (more than about 60 segments), enrichment SHALL work in batches so that one Claude pass doesn't need every screenshot at once.
-- R7.7 *(added 2026-12-05)* **Rewrite rules:** the notes only rephrase. They SHALL NOT add facts, opinions or advice that are not in the transcript or visible on screen. Technical terms, names, numbers and commands stay exact. Filler ("so", "right?", greetings, calls to like and subscribe) is dropped.
+- R7.7 *(added 2026-12-05, changed 2026-12-05)* **Rewrite rules:** the notes rewrite what the presenter says, in the presenter's own teaching voice (first person, keeping their explanations, examples and reasoning), at about 60–80% of the transcript's length, using the neighbouring segments for context. The transcript is the source; the screenshot is used for spelling, code and context. The notes SHALL NOT add facts, opinions or advice that are not in the transcript or visible on screen. Technical terms, names, numbers and commands stay exact. Classroom chatter and filler ("clear everyone?", greetings, calls to like and subscribe) are dropped.
 
 ### R8 — Long video support (≤ 120 min)
 - R8.1 Every pipeline stage SHALL cache its output. Re-running the tool **resumes** from the last completed stage instead of starting over.
